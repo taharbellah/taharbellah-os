@@ -126,13 +126,23 @@ if ! apt-get install -y -qq --no-install-recommends gnome-shell-extension-blur-m
 fi
 
 echo "==> [chroot] Installing WhiteSur macOS GTK theme & icon theme..."
+mkdir -p /usr/share/themes /usr/share/icons
 TMP_WS="$(mktemp -d)"
 if git clone --depth 1 https://github.com/vinceliuice/WhiteSur-gtk-theme.git "$TMP_WS/gtk"; then
-    "$TMP_WS/gtk/install.sh" -d /usr/share/themes -t all -c Dark -N glassy --round --libadwaita || \
-    "$TMP_WS/gtk/install.sh" -d /usr/share/themes -c Dark
+    env SUDO_USER=root USER=root HOME=/root \
+        "$TMP_WS/gtk/install.sh" -d /usr/share/themes -t default -c Dark -N glassy --round || \
+    env SUDO_USER=root USER=root HOME=/root \
+        "$TMP_WS/gtk/install.sh" -d /usr/share/themes -c Dark || \
+    echo "WARN: WhiteSur GTK theme install failed; continuing with default theme." >&2
+else
+    echo "WARN: Could not clone WhiteSur GTK theme; continuing with default theme." >&2
 fi
 if git clone --depth 1 https://github.com/vinceliuice/WhiteSur-icon-theme.git "$TMP_WS/icons"; then
-    "$TMP_WS/icons/install.sh" -d /usr/share/icons -b
+    env SUDO_USER=root USER=root HOME=/root \
+        "$TMP_WS/icons/install.sh" -d /usr/share/icons -b || \
+    echo "WARN: WhiteSur icon theme install failed; continuing with default icons." >&2
+else
+    echo "WARN: Could not clone WhiteSur icon theme; continuing with default icons." >&2
 fi
 rm -rf "$TMP_WS"
 
