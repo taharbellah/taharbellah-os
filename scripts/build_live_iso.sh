@@ -156,7 +156,8 @@ rsync -a --delete --exclude='build' --exclude='source' \
 rsync -a "$OVERLAY_DIR/" "$CHROOT_DIR/"
 install -m 755 "$SCRIPT_DIR/chroot_provision.sh" "$CHROOT_DIR/tmp/chroot_provision.sh"
 
-# Copy DNS config for chroot APT access
+# Copy DNS config for chroot APT access (remove dangling symlink if systemd-resolved ran earlier)
+rm -f "$CHROOT_DIR/etc/resolv.conf"
 cp /etc/resolv.conf "$CHROOT_DIR/etc/resolv.conf"
 
 mount --bind /dev "$CHROOT_DIR/dev"
@@ -166,7 +167,8 @@ mount -t sysfs sysfs "$CHROOT_DIR/sys"
 mount -t tmpfs tmpfs "$CHROOT_DIR/run"
 
 echo "==> [5/7] Provisioning GNOME Wayland + Dash to Dock + Blur my Shell + WhiteSur inside chroot..."
-chroot "$CHROOT_DIR" /tmp/chroot_provision.sh "$KVER" "$DEBIAN_RELEASE"
+env SUDO_USER=root USER=root HOME=/root \
+    chroot "$CHROOT_DIR" /tmp/chroot_provision.sh "$KVER" "$DEBIAN_RELEASE"
 rm -f "$CHROOT_DIR/tmp/chroot_provision.sh"
 
 # Copy generated live kernel & initramfs BEFORE unmounting/squashing
