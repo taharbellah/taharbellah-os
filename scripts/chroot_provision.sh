@@ -1,0 +1,198 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Executed INSIDE the Debian chroot by scripts/build_live_iso.sh
+export DEBIAN_FRONTEND=noninteractive
+
+KVER="${1:-6.18.70-taharbellah}"
+DEBIAN_RELEASE="${2:-trixie}"
+LIVE_USER="${LIVE_USER:-tahar}"
+LIVE_PASS="${TAHAR_LIVE_PASS:-}"
+
+echo "==> [chroot] Configuring APT repositories ($DEBIAN_RELEASE + non-free-firmware)..."
+cat > /etc/apt/sources.list <<EOF
+deb http://deb.debian.org/debian ${DEBIAN_RELEASE} main contrib non-free-firmware
+deb http://deb.debian.org/debian ${DEBIAN_RELEASE}-updates main contrib non-free-firmware
+deb http://deb.debian.org/debian-security ${DEBIAN_RELEASE}-security main contrib non-free-firmware
+EOF
+
+apt-get update -qq
+
+echo "==> [chroot] Configuring locale & timezone..."
+apt-get install -y -qq locales tzdata
+sed -i 's/^# *\(en_US.UTF-8 UTF-8\)/\1/' /etc/locale.gen
+sed -i 's/^# *\(ar_DZ.UTF-8 UTF-8\)/\1/' /etc/locale.gen || true
+locale-gen
+update-locale LANG=en_US.UTF-8
+
+echo "==> [chroot] Installing base live-boot, systemd & security tooling..."
+apt-get install -y -qq --no-install-recommends \
+    systemd-sysv \
+    live-boot \
+    live-boot-initramfs-tools \
+    initramfs-tools \
+    udev \
+    dbus-user-session \
+    polkitd \
+    sudo \
+    ca-certificates \
+    curl \
+    git \
+    unzip \
+    sassc \
+    libglib2.0-dev-bin \
+    gettext \
+    apparmor \
+    apparmor-utils \
+    apparmor-profiles \
+    nftables \
+    bubblewrap \
+    flatpak \
+    systemd-resolved
+
+echo "==> [chroot] Installing ALL storage & encryption tools..."
+apt-get install -y -qq --no-install-recommends \
+    cryptsetup \
+    lvm2 \
+    btrfs-progs \
+    xfsprogs \
+    exfatprogs \
+    ntfs-3g \
+    dosfstools \
+    parted \
+    udisks2 \
+    gvfs-backends
+
+echo "==> [chroot] Installing Wi-Fi stack (NetworkManager + iwd) & firmware..."
+apt-get install -y -qq --no-install-recommends \
+    network-manager \
+    network-manager-gnome \
+    iwd \
+    rfkill \
+    firmware-linux-free \
+    firmware-iwlwifi \
+    firmware-realtek \
+    firmware-atheros \
+    firmware-misc-nonfree
+
+# Ensure iwd manages Wi-Fi instead of wpa_supplicant
+systemctl enable NetworkManager.service iwd.service nftables.service apparmor.service systemd-resolved.service
+systemctl disable wpa_supplicant.service 2>/dev/null || true
+
+echo "==> [chroot] Installing minimal GNOME Wayland desktop (no bloatware)..."
+apt-get install -y -qq --no-install-recommends \
+    gnome-shell \
+    gdm3 \
+    gnome-session \
+    gnome-terminal \
+    nautilus \
+    gnome-control-center \
+    gnome-text-editor \
+    gnome-calculator \
+    gnome-system-monitor \
+    gnome-tweaks \
+    gnome-software \
+    gnome-software-plugin-flatpak \
+    gnome-shell-extension-dashtodock \
+    gnome-shell-extension-prefs \
+    xdg-desktop-portal \
+    xdg-desktop-portal-gnome \
+    pipewire \
+    wireplumber \
+    pipewire-pulse \
+    mesa-vulkan-drivers \
+    libgl1-mesa-dri \
+    fonts-ibm-plex \
+    fonts-noto-core \
+    dconf-cli \
+    adwaita-icon-theme \
+    gtk2-engines-murrine
+
+# Try installing user-theme & Blur my Shell via apt; fallback cleanly if missing
+apt-get install -y -qq --no-install-recommends gnome-shell-extension-user-theme || \
+    apt-get install -y -qq --no-install-recommends gnome-shell-extensions || true
+
+if ! apt-get install -y -qq --no-install-recommends gnome-shell-extension-blur-my-shell; then
+    echo "==> [chroot] Installing Blur my Shell from upstream GitHub..."
+    TMP_BMS="$(mktemp -d)"
+    if git clone --depth 1 https://github.com/aunetx/blur-my-shell.git "$TMP_BMS/bms"; then
+        make -C "$TMP_BMS/bms" build install PREFIX=/usr 2>/dev/null || \
+        (mkdir -p /usr/share/gnome-shell/extensions/blur-my-shell@aunetx && \
+         cp -a "$TMP_BMS/bms/src/"* /usr/share/gnome-shell/extensions/blur-my-shell@aunetx/)
+    else
+        echo "WARN: Could not install Blur my Shell automatically; install it later via Extension Manager." >&2
+    fi
+    rm -rf "$TMP_BMS"
+fi
+
+echo "==> [chroot] Installing WhiteSur macOS GTK theme & icon theme..."
+TMP_WS="$(mktemp -d)"
+if git clone --depth 1 https://github.com/vinceliuice/WhiteSur-gtk-theme.git "$TMP_WS/gtk"; then
+    "$TMP_WS/gtk/install.sh" -d /usr/share/themes -t all -c Dark -N glassy --round --libadwaita || \
+    "$TMP_WS/gtk/install.sh" -d /usr/share/themes -c Dark
+fi
+if git clone --depth 1 https://github.com/vinceliuice/WhiteSur-icon-theme.git "$TMP_WS/icons"; then
+    "$TMP_WS/icons/install.sh" -d /usr/share/icons -b
+fi
+rm -rf "$TMP_WS"
+
+echo "==> [chroot] Configuring GDM3 for Wayland + Live session autologin..."
+mkdir -p /etc/gdm3
+cat > /etc/gdm3/daemon.conf <<EOF
+[daemon]
+WaylandEnable=true
+AutomaticLoginEnable=true
+AutomaticLogin=${LIVE_USER}
+
+[security]
+
+[xdmcp]
+
+[chooser]
+
+[debug]
+EOF
+
+echo "==> [chroot] Creating live user '${LIVE_USER}'..."
+if ! id -u "$LIVE_USER" >/dev/null 2>&1; then
+    useradd -m -s /bin/bash -G sudo,netdev,audio,video,plugdev "$LIVE_USER"
+fi
+if [ -n "$LIVE_PASS" ]; then
+    echo "${LIVE_USER}:${LIVE_PASS}" | chpasswd
+else
+    # Allow passwordless sudo only inside the ephemeral live session; lock password until set by user
+    passwd -l "$LIVE_USER" >/dev/null 2>&1 || true
+    echo "${LIVE_USER} ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/90-${LIVE_USER}-live"
+    chmod 440 "/etc/sudoers.d/90-${LIVE_USER}-live"
+fi
+
+echo "==> [chroot] Updating dconf database & Flatpak remote..."
+dconf update
+flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo || true
+
+echo "==> [chroot] Linking resolv.conf to systemd-resolved stub..."
+ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+
+echo "==> [chroot] Configuring initramfs-tools for live-boot + storage + Wi-Fi..."
+cat >> /etc/initramfs-tools/modules <<'EOF'
+overlay
+squashfs
+loop
+nvme
+ahci
+usb_storage
+uas
+mmc_block
+dm_crypt
+EOF
+
+echo "==> [chroot] Running depmod & building initramfs for ${KVER}..."
+depmod -a "$KVER"
+update-initramfs -c -k "$KVER"
+
+echo "==> [chroot] Cleaning APT caches & temporary files to minimize ISO size..."
+apt-get autoremove -y -qq --purge
+apt-get clean
+rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+
+echo "==> [chroot] Provisioning complete!"

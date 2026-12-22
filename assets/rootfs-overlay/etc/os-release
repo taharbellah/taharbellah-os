@@ -1,0 +1,8 @@
+NAME="TaharBellah OS"
+PRETTY_NAME="TaharBellah OS 0.2 (Hardened GNOME Desktop)"
+ID=taharbellah
+ID_LIKE=debian
+VERSION_ID="0.2"
+VERSION="0.2 (الطاهر بالله)"
+HOME_URL="https://localhost/taharbellah"
+ANSI_COLOR="0;36"

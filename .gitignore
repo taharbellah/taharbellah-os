@@ -1,0 +1,13 @@
+# Downloaded kernel source & tarballs (auto-fetched by scripts/build_live_iso.sh)
+linux-*/
+linux-*.tar.*
+
+# Build artifacts & temporary chroot/rootfs
+build/
+rootfs/
+out/
+
+# Editor / OS junk
+*.swp
+*~
+.DS_Store
