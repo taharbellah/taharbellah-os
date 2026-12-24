@@ -25,6 +25,16 @@ cfg --enable EFI
 cfg --enable EFI_STUB
 cfg --enable EFIVAR_FS
 cfg --enable BLK_DEV_INITRD
+cfg --module ZSMALLOC
+cfg --module ZRAM
+cfg --disable HZ_100
+cfg --enable HZ_250
+cfg --disable HZ_300
+cfg --disable HZ_1000
+cfg --disable PM_DEBUG
+cfg --disable PM_TRACE
+cfg --disable SLUB_DEBUG
+cfg --disable SCHEDSTATS
 cfg --enable RD_GZIP
 cfg --enable RD_ZSTD
 cfg --enable DEVTMPFS
