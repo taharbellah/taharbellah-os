@@ -48,7 +48,8 @@ apt-get install -y -qq --no-install-recommends \
     nftables \
     bubblewrap \
     flatpak \
-    systemd-resolved
+    systemd-resolved \
+    zram-tools
 
 echo "==> [chroot] Installing ALL storage & encryption tools..."
 apt-get install -y -qq --no-install-recommends \
@@ -73,10 +74,28 @@ apt-get install -y -qq --no-install-recommends \
     firmware-iwlwifi \
     firmware-realtek \
     firmware-atheros \
+    firmware-brcm80211 \
+    firmware-mediatek \
+    firmware-amd-graphics \
+    firmware-intel-graphics \
     firmware-misc-nonfree
 
+# Make NetworkManager use iwd explicitly; do not leave the backend implicit.
+mkdir -p /etc/NetworkManager/conf.d
+cat > /etc/NetworkManager/conf.d/wifi_backend.conf <<'EOF'
+[device]
+wifi.backend=iwd
+EOF
+
+# Enable compressed RAM swap for low-memory systems (2 GB target).
+cat > /etc/default/zramswap <<'EOF'
+ALGO=zstd
+PERCENT=50
+PRIORITY=100
+EOF
+
 # Ensure iwd manages Wi-Fi instead of wpa_supplicant
-systemctl enable NetworkManager.service iwd.service nftables.service apparmor.service systemd-resolved.service
+systemctl enable NetworkManager.service iwd.service bluetooth.service cups.service nftables.service apparmor.service systemd-resolved.service zramswap.service
 systemctl disable wpa_supplicant.service 2>/dev/null || true
 
 echo "==> [chroot] Installing minimal GNOME Wayland desktop (no bloatware)..."
@@ -100,6 +119,12 @@ apt-get install -y -qq --no-install-recommends \
     pipewire \
     wireplumber \
     pipewire-pulse \
+    bluez \
+    cups \
+    cups-filters \
+    ipp-usb \
+    system-config-printer \
+    printer-driver-gutenprint \
     mesa-vulkan-drivers \
     libgl1-mesa-dri \
     fonts-ibm-plex \
@@ -201,7 +226,7 @@ depmod -a "$KVER"
 update-initramfs -c -k "$KVER"
 
 echo "==> [chroot] Cleaning APT caches & temporary files to minimize ISO size..."
-apt-get autoremove -y -qq --purge
+# Do not run autoremove in the image chroot: it can remove packages needed by live hardware.
 apt-get clean
 rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
