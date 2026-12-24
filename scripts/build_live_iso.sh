@@ -108,7 +108,7 @@ fi
 if [[ -z "$BUILD_JOBS" ]]; then
     CPU_COUNT="$(nproc)"
     MEM_KB="$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)"
-    MEM_JOBS=$((MEM_KB / 1572864))
+    MEM_JOBS=$((MEM_KB / 2097152))
     (( MEM_JOBS < 1 )) && MEM_JOBS=1
     BUILD_JOBS="$CPU_COUNT"
     (( BUILD_JOBS > MEM_JOBS )) && BUILD_JOBS="$MEM_JOBS"
