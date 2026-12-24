@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-KERNEL_DIR="${1:-/home/antigravity/taharbellah-os/linux-6.18.70}"
-BUILD_DIR="${2:-/home/antigravity/taharbellah-os/build/linux}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BASE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+KERNEL_DIR="${1:-$BASE_DIR/linux-6.18.70}"
+BUILD_DIR="${2:-$BASE_DIR/build/linux}"
+CONFIG_OUT="${CONFIG_OUT:-$BASE_DIR/configs/taharbellah_6.18.config}"
 SC="$KERNEL_DIR/scripts/config"
 
 mkdir -p "$BUILD_DIR"
@@ -317,6 +320,7 @@ echo "==> Resolving dependencies with olddefconfig..."
 make -C "$KERNEL_DIR" O="$BUILD_DIR" olddefconfig
 
 echo "==> Saving final kernel config to configs/taharbellah_6.18.config..."
-cp "$BUILD_DIR/.config" /home/antigravity/taharbellah-os/configs/taharbellah_6.18.config
+mkdir -p "$(dirname "$CONFIG_OUT")"
+cp "$BUILD_DIR/.config" "$CONFIG_OUT"
 
 echo "==> Done configuring taharbellah kernel!"
