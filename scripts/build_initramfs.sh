@@ -1,11 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOTFS_DIR="/home/antigravity/taharbellah-os/rootfs"
-OUT_IMG="/home/antigravity/taharbellah-os/out/initramfs-taharbellah.cpio.gz"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BASE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+ROOTFS_DIR="${ROOTFS_DIR:-$BASE_DIR/rootfs}"
+OUT_IMG="${OUT_IMG:-$BASE_DIR/out/initramfs-taharbellah.cpio.gz}"
 MODULES_SRC="${1:-}"
 
-rm -rf "$ROOTFS_DIR"
+# Guard destructive cleanup: this prototype may only rebuild the repository rootfs.
+if [[ "$ROOTFS_DIR" != "$BASE_DIR/rootfs" ]]; then
+    echo "ERROR: ROOTFS_DIR must be exactly $BASE_DIR/rootfs (got: $ROOTFS_DIR)." >&2
+    exit 1
+fi
+case "$OUT_IMG" in
+    "$BASE_DIR"/out/*) ;;
+    *) echo "ERROR: OUT_IMG must be inside $BASE_DIR/out." >&2; exit 1 ;;
+esac
+for cmd in busybox cpio gzip; do
+    command -v "$cmd" >/dev/null 2>&1 || { echo "ERROR: Missing required command: $cmd" >&2; exit 1; }
+done
+mkdir -p "$BASE_DIR/out"
+rm -rf -- "$ROOTFS_DIR"
 mkdir -p "$ROOTFS_DIR"/{bin,sbin,etc,proc,sys,dev,run,tmp,root,usr/bin,usr/sbin,lib/modules,mnt}
 chmod 1777 "$ROOTFS_DIR/tmp"
 
