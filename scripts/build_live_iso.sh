@@ -20,6 +20,7 @@ KERNEL_SRC="$BASE_DIR/linux-6.18.70"
 KERNEL_BUILD="$BASE_DIR/build/linux"
 MODULES_STAGE="$BASE_DIR/build/modules"
 KVER="6.18.70-taharbellah"
+BUILD_JOBS="${BUILD_JOBS:-}"
 
 ISO_WORK="$BASE_DIR/build/iso"
 CHROOT_DIR="$ISO_WORK/chroot"
@@ -103,6 +104,25 @@ if [[ ${#MISSING[@]} -gt 0 ]]; then
     apt-get install -y -qq "${MISSING[@]}"
 fi
 
+# Keep compilation and SquashFS compression within the available memory budget.
+if [[ -z "$BUILD_JOBS" ]]; then
+    CPU_COUNT="$(nproc)"
+    MEM_KB="$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)"
+    MEM_JOBS=$((MEM_KB / 1572864))
+    (( MEM_JOBS < 1 )) && MEM_JOBS=1
+    BUILD_JOBS="$CPU_COUNT"
+    (( BUILD_JOBS > MEM_JOBS )) && BUILD_JOBS="$MEM_JOBS"
+fi
+if ! [[ "$BUILD_JOBS" =~ ^[1-9][0-9]*$ ]]; then
+    echo "ERROR: BUILD_JOBS must be a positive integer." >&2
+    exit 1
+fi
+
+if [[ "$CLEAN_BUILD" -eq 1 && -d "$ISO_WORK" ]]; then
+    echo "==> Cleaning previous ISO workspace..."
+    rm -rf -- "$ISO_WORK"
+fi
+
 if [[ "$REBUILD_KERNEL" -eq 1 ]]; then
     echo "==> [2/7] Merging desktop-gpu.fragment (GPU, audio, Wi-Fi 6/7, iwd crypto, systemd BPF) & rebuilding kernel..."
     if [[ ! -d "$KERNEL_SRC" ]]; then
@@ -118,7 +138,7 @@ if [[ "$REBUILD_KERNEL" -eq 1 ]]; then
     "$KERNEL_SRC/scripts/kconfig/merge_config.sh" -m -O "$KERNEL_BUILD" \
         "$KERNEL_BUILD/.config" "$BASE_DIR/configs/desktop-gpu.fragment"
     make -C "$KERNEL_SRC" O="$KERNEL_BUILD" olddefconfig
-    make -C "$KERNEL_SRC" O="$KERNEL_BUILD" -j"$(nproc)" bzImage modules
+    make -C "$KERNEL_SRC" O="$KERNEL_BUILD" -j"$BUILD_JOBS" bzImage modules
     rm -rf "$MODULES_STAGE"
     make -C "$KERNEL_SRC" O="$KERNEL_BUILD" INSTALL_MOD_PATH="$MODULES_STAGE" modules_install
     cp "$KERNEL_BUILD/arch/x86/boot/bzImage" "$OUT_DIR/bzImage-taharbellah"
@@ -128,11 +148,6 @@ else
         echo "ERROR: Prebuilt kernel or signed modules missing. Re-run with --rebuild-kernel." >&2
         exit 1
     fi
-fi
-
-if [[ "$CLEAN_BUILD" -eq 1 && -d "$ISO_WORK" ]]; then
-    echo "==> Cleaning previous ISO workspace..."
-    rm -rf "$ISO_WORK"
 fi
 
 mkdir -p "$CHROOT_DIR" "$ISO_ROOT/live" "$ISO_ROOT/boot/grub" "$OUT_DIR"
@@ -181,13 +196,13 @@ cleanup
 echo "==> [6/7] Compressing rootfs into filesystem.squashfs (zstd)..."
 rm -f "$ISO_ROOT/live/filesystem.squashfs"
 mksquashfs "$CHROOT_DIR" "$ISO_ROOT/live/filesystem.squashfs" \
-    -comp zstd -Xcompression-level 15 -b 1M \
+    -comp zstd -Xcompression-level 6 -processors "$BUILD_JOBS" -b 1M \
     -e boot/vmlinuz-"$KVER" boot/initrd.img-"$KVER"
 
 echo "==> [7/7] Generating hybrid UEFI + BIOS bootable ISO via grub-mkrescue..."
 cat > "$ISO_ROOT/boot/grub/grub.cfg" <<'EOF'
 set default="0"
-set timeout=5
+set timeout=3
 
 insmod all_video
 insmod gfxterm
@@ -195,12 +210,12 @@ set gfxmode=auto
 terminal_output gfxterm
 
 menuentry "TaharBellah OS 0.2 — Live Desktop (Hardened GNOME Wayland)" {
-    linux /live/vmlinuz boot=live components quiet splash lockdown=confidentiality slab_nomerge init_on_alloc=1 init_on_free=1 page_alloc.shuffle=1 pti=on randomize_kstack_offset=on
+    linux /live/vmlinuz boot=live components quiet splash lockdown=confidentiality
     initrd /live/initrd
 }
 
 menuentry "TaharBellah OS 0.2 — Safe Graphics Mode (nomodeset)" {
-    linux /live/vmlinuz boot=live components nomodeset lockdown=confidentiality init_on_alloc=1 init_on_free=1
+    linux /live/vmlinuz boot=live components nomodeset lockdown=confidentiality
     initrd /live/initrd
 }
 
