@@ -78,6 +78,7 @@ apt-get install -y -qq --no-install-recommends \
     firmware-mediatek \
     firmware-amd-graphics \
     firmware-intel-graphics \
+    firmware-nvidia-graphics \
     firmware-misc-nonfree
 
 # Make NetworkManager use iwd explicitly; do not leave the backend implicit.
