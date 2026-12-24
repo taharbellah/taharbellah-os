@@ -90,7 +90,7 @@ EOF
 
 # Enable compressed RAM swap for low-memory systems (2 GB target).
 cat > /etc/default/zramswap <<'EOF'
-ALGO=zstd
+ALGO=lz4
 PERCENT=50
 PRIORITY=100
 EOF
