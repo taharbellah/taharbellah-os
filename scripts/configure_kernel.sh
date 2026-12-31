@@ -88,7 +88,11 @@ cfg --disable FDDI
 cfg --disable CAN
 cfg --disable ATM
 cfg --disable NFC
-cfg --disable BT
+cfg --enable BT
+cfg --enable BT_BREDR
+cfg --enable BT_LE
+cfg --module BT_HCIBTUSB
+cfg --module BT_HCIUART
 cfg --disable SOUND
 cfg --disable DRM_NOUVEAU
 cfg --disable DRM_RADEON
@@ -257,6 +261,7 @@ cfg --enable CRYPTO_SHA256
 cfg --enable CRYPTO_SHA512
 cfg --enable CRYPTO_ESSIV
 cfg --enable CRYPTO_USER_API_SKCIPHER
+cfg --enable CRYPTO_DES
 cfg --enable CRYPTO_USER_API_HASH
 cfg --enable CRYPTO_GCM
 cfg --enable CRYPTO_CCM
