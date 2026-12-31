@@ -162,6 +162,21 @@ else
 fi
 rm -rf "$ARTCRAFT_TMP"
 
+ARTCRAFT_BIN="$(command -v artcraft-launcher || true)"
+if [[ -n "$ARTCRAFT_BIN" ]] && ! find /usr/share/applications -maxdepth 1 -iname '*artcraft*launcher*.desktop' -print -quit | grep -q .; then
+    cat > /usr/share/applications/artcraft-launcher.desktop <<EOF
+[Desktop Entry]
+Name=ArtCraft Launcher
+Comment=Install and manage the Craft application suite
+Exec=$ARTCRAFT_BIN
+Icon=applications-graphics
+Terminal=false
+Type=Application
+Categories=Graphics;Utility;
+StartupNotify=true
+EOF
+fi
+
 echo "==> [chroot] Configuring TaharBellah Plymouth boot branding..."
 PLYMOUTH_THEME_DIR="/usr/share/plymouth/themes/taharbellah"
 mkdir -p "$PLYMOUTH_THEME_DIR" /etc/plymouth
