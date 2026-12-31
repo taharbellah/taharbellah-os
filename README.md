@@ -1,6 +1,26 @@
 # TaharBellah OS (الطاهر بالله)
 
+![TaharBellah OS — desktop and features](docs/images/taharbellah-os-overview.svg)
+
 نظام تشغيل Linux مخصّص وخفيف ومحصّن أمنياً بواجهة **GNOME (Wayland)** بطابع **macOS**، ودعم الوايفاي (`iwd` + عشوائية `MAC`) وجميع فئات التخزين والتشفير (`LUKS2/dm-crypt`).
+
+
+## الهوية البصرية والميزات
+
+- شاشة إقلاع Plymouth تحمل اسم **TaharBellah OS — الطاهر بالله**.
+- سطح مكتب **GNOME على Wayland** مع WhiteSur Dark وDash to Dock وBlur my Shell.
+- نواة Linux 6.18.70 مهيأة للأمان والعتاد المكتبي، مع دعم Bluetooth وWi-Fi ومتطلبات iwd التشفيرية.
+- حماية AppArmor وnftables وLockdown وLUKS2، مع zRAM للأجهزة محدودة الذاكرة.
+- **ArtCraft Launcher** مثبت مسبقاً من أحدث إصدار Stable رسمي متوافق مع Debian x86_64؛ يتم التحقق من SHA-256 قبل تثبيته. تطبيقات Craft نفسها تبقى اختيارية وتُثبّت عند الحاجة.
+
+> صورة التعريف توضيحية لواجهة النظام والميزات المستهدفة؛ لا تمثل لقطة شاشة ملتقطة من جلسة تشغيل فعلية. يلزم بناء ISO جديد واختباره للتحقق من جميع التغييرات.
+
+## ArtCraft Launcher
+
+المصدر الرسمي: https://github.com/storytold/craft-launcher  
+الإصدارات الرسمية: https://github.com/storytold/craft-launcher/releases
+
+يقوم البناء بجلب أحدث إصدار Stable من واجهة GitHub Releases، واختيار حزمة Debian ذات معمارية x86_64 والتحقق من بصمتها الرقمية قبل التثبيت. لا تُثبّت مجموعة Craft كاملة تلقائياً لتقليل استهلاك مساحة القرص.
 
 ## محتويات المشروع
 - `configs/taharbellah_6.18.config`: إعدادات نواة **Linux 6.18.70 LTS** المخففة والمحصّنة (`LOCK_DOWN_KERNEL_FORCE_CONFIDENTIALITY`, `MODULE_SIG_FORCE`, `AppArmor`, `Landlock`, `Yama`, `Seccomp`, تعطيل `IO_URING` و`DEBUG_FS` و`DEVMEM`).
