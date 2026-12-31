@@ -51,6 +51,7 @@ apt-get install -y -qq --no-install-recommends \
     systemd-resolved \
     zram-tools \
     jq \
+    extrepo \
     plymouth \
     plymouth-themes
 
@@ -141,6 +142,28 @@ apt-get install -y -qq --no-install-recommends \
 
 # Bluetooth and printing units are enabled only AFTER their packages are installed.
 systemctl enable bluetooth.service cups.service
+
+echo "==> [chroot] Installing LibreWolf browser and setting it as default..."
+if extrepo enable librewolf && extrepo update librewolf && apt-get update -qq && \
+   apt-get install -y -qq --no-install-recommends librewolf; then
+    xdg-settings set default-web-browser librewolf.desktop || true
+else
+    echo "WARN: LibreWolf installation failed; leaving browser fallback in place." >&2
+fi
+
+echo "==> [chroot] Adding Proton Mail launcher (privacy-focused web app)..."
+mkdir -p /usr/share/applications
+cat > /usr/share/applications/proton-mail.desktop <<'EOF'
+[Desktop Entry]
+Name=Proton Mail
+Comment=Private and encrypted email
+Exec=xdg-open https://mail.proton.me
+Icon=mail-unread
+Terminal=false
+Type=Application
+Categories=Network;Email;
+StartupNotify=true
+EOF
 
 echo "==> [chroot] Installing ArtCraft Launcher (official stable Linux x86_64 DEB)..."
 ARTCRAFT_TMP="$(mktemp -d)"
