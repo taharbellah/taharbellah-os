@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">TaharBellah OS — الطاهر بالله</title>
+<desc id="desc">Promotional overview of TaharBellah OS with a GNOME desktop mockup and system features.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#06172d"/><stop offset=".55" stop-color="#073b58"/><stop offset="1" stop-color="#07182d"/></linearGradient>
+ <linearGradient id="screen" x2="0" y2="1"><stop stop-color="#0c4264"/><stop offset="1" stop-color="#061a30"/></linearGradient>
+ <linearGradient id="accent" x2="1"><stop stop-color="#00b9c7"/><stop offset="1" stop-color="#6be5df"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<g opacity=".16" fill="none" stroke="#62d9d2" stroke-width="2">
+ <path d="M0 90 Q180 90 180 270 Q180 450 0 450 M0 140 Q130 140 130 270 Q130 400 0 400"/>
+ <path d="M1600 500 Q1420 500 1420 680 Q1420 860 1600 860 M1600 550 Q1470 550 1470 680 Q1470 810 1600 810"/>
+ <circle cx="80" cy="80" r="44"/><circle cx="80" cy="80" r="28"/><path d="M35 80h90M80 35v90"/>
+</g>
+<text x="72" y="115" fill="#f4fbff" font-family="DejaVu Sans,Arial,sans-serif" font-size="62" font-weight="700">TaharBellah <tspan fill="#35d1d2">OS</tspan></text>
+<text x="76" y="165" fill="#d7f5f5" font-family="DejaVu Sans,Arial,sans-serif" font-size="34">الطاهر بالله</text>
+<text x="1525" y="100" text-anchor="end" fill="#c9e7f2" font-family="DejaVu Sans,Arial,sans-serif" font-size="25">توزيعة Linux مخصّصة</text>
+<text x="1525" y="138" text-anchor="end" fill="#79d9dc" font-family="DejaVu Sans,Arial,sans-serif" font-size="20">GNOME • Wayland • Hardened Kernel</text>
+<rect x="65" y="220" width="950" height="560" rx="28" fill="#000" opacity=".4" filter="url(#shadow)"/>
+<rect x="60" y="205" width="950" height="560" rx="25" fill="#111d2a" stroke="#6c8a9b" stroke-width="5"/>
+<rect x="82" y="227" width="906" height="515" rx="12" fill="url(#screen)"/>
+<rect x="82" y="227" width="906" height="34" rx="12" fill="#101d2c"/>
+<text x="105" y="250" fill="#e7f4f7" font-family="Arial,sans-serif" font-size="15">Activities</text>
+<text x="535" y="250" fill="#e7f4f7" font-family="Arial,sans-serif" font-size="15">TaharBellah OS</text>
+<g opacity=".7"><circle cx="915" cy="244" r="5" fill="#67d6df"/><circle cx="937" cy="244" r="5" fill="#67d6df"/><circle cx="959" cy="244" r="5" fill="#67d6df"/></g>
+<path d="M82 590 Q280 480 440 600 T988 520 V742 H82Z" fill="#0b536e" opacity=".75"/>
+<path d="M82 650 Q290 565 460 675 T988 610 V742 H82Z" fill="#087c8a" opacity=".42"/>
+<g fill="#e5f6f8" opacity=".8"><path d="M210 530h60l-20-70h-20z"/><path d="M225 460h30v-60h-30z"/><path d="M237 400h6v-40h-6z"/></g>
+<text x="535" y="380" text-anchor="middle" fill="#f2fbff" font-family="DejaVu Sans,Arial,sans-serif" font-size="43" font-weight="700">TaharBellah OS</text>
+<text x="535" y="425" text-anchor="middle" fill="#a8f1ed" font-family="DejaVu Sans,Arial,sans-serif" font-size="31">الطاهر بالله</text>
+<rect x="630" y="300" width="300" height="250" rx="14" fill="#182b3d" stroke="#6f9bb0" stroke-width="2"/>
+<rect x="630" y="300" width="300" height="36" rx="14" fill="#263e52"/>
+<text x="652" y="324" fill="#f4fbff" font-family="Arial,sans-serif" font-size="16">Files — Home</text>
+<g fill="#168ed0"><rect x="665" y="365" width="58" height="43" rx="6"/><rect x="755" y="365" width="58" height="43" rx="6"/><rect x="845" y="365" width="58" height="43" rx="6"/></g>
+<g fill="#dceef6" font-family="Arial,sans-serif" font-size="13" text-anchor="middle"><text x="694" y="430">Desktop</text><text x="784" y="430">Documents</text><text x="874" y="430">Downloads</text></g>
+<rect x="160" y="600" width="430" height="105" rx="13" fill="#101a27" stroke="#54758a" stroke-width="2"/>
+<text x="180" y="630" fill="#9be9d8" font-family="monospace" font-size="16">tahar@taharbellah:~$</text>
+<rect x="182" y="648" width="12" height="22" fill="#e4f8f5"/>
+<rect x="350" y="680" width="360" height="48" rx="18" fill="#172a3c" opacity=".94"/>
+<g fill="#38b9df"><rect x="375" y="693" width="22" height="22" rx="5"/><circle cx="440" cy="704" r="12"/><rect x="475" y="692" width="24" height="24" rx="4"/><circle cx="545" cy="704" r="12"/><rect x="590" y="692" width="24" height="24" rx="4"/><circle cx="665" cy="704" r="12"/></g>
+<text x="1070" y="245" fill="#f1fbff" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" font-weight="700">مكوّنات النظام</text>
+<g font-family="DejaVu Sans,Arial,sans-serif" font-size="23" fill="#eaf7fa">
+ <g><circle cx="1090" cy="315" r="22" fill="none" stroke="url(#accent)" stroke-width="4"/><path d="M1080 315l8 8 14-17" fill="none" stroke="#7ce7e2" stroke-width="4"/><text x="1135" y="323">GNOME + Wayland</text></g>
+ <g><circle cx="1090" cy="395" r="22" fill="none" stroke="url(#accent)" stroke-width="4"/><path d="M1090 379l13 6v10q-2 12-13 17-11-5-13-17v-10z" fill="none" stroke="#7ce7e2" stroke-width="3"/><text x="1135" y="403">نواة Linux محصّنة</text></g>
+ <g><circle cx="1090" cy="475" r="22" fill="none" stroke="url(#accent)" stroke-width="4"/><path d="M1081 475h18M1090 466v18" stroke="#7ce7e2" stroke-width="3"/><text x="1135" y="483">AppArmor + nftables</text></g>
+ <g><circle cx="1090" cy="555" r="22" fill="none" stroke="url(#accent)" stroke-width="4"/><path d="M1078 555q12-15 24 0M1083 562q7-8 14 0M1090 568h1" fill="none" stroke="#7ce7e2" stroke-width="3"/><text x="1135" y="563">Wi-Fi + Bluetooth</text></g>
+ <g><circle cx="1090" cy="635" r="22" fill="none" stroke="url(#accent)" stroke-width="4"/><rect x="1080" y="625" width="20" height="20" rx="4" fill="none" stroke="#7ce7e2" stroke-width="3"/><text x="1135" y="643">LUKS2 + zRAM</text></g>
+ <g><circle cx="1090" cy="715" r="22" fill="none" stroke="url(#accent)" stroke-width="4"/><path d="M1080 715h20M1090 705v20" stroke="#7ce7e2" stroke-width="3"/><text x="1135" y="723">ArtCraft Launcher</text></g>
+</g>
+<path d="M60 815H1540" stroke="url(#accent)" stroke-width="5"/>
+<text x="800" y="860" text-anchor="middle" fill="#c9f1ef" font-family="DejaVu Sans,Arial,sans-serif" font-size="22">TaharBellah OS — نظام Linux بواجهة GNOME وتحسينات للأمان والعتاد</text>
+</svg>
