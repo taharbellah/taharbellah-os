@@ -49,7 +49,10 @@ apt-get install -y -qq --no-install-recommends \
     bubblewrap \
     flatpak \
     systemd-resolved \
-    zram-tools
+    zram-tools \
+    jq \
+    plymouth \
+    plymouth-themes
 
 echo "==> [chroot] Installing ALL storage & encryption tools..."
 apt-get install -y -qq --no-install-recommends \
@@ -96,7 +99,7 @@ PRIORITY=100
 EOF
 
 # Ensure iwd manages Wi-Fi instead of wpa_supplicant
-systemctl enable NetworkManager.service iwd.service bluetooth.service cups.service nftables.service apparmor.service systemd-resolved.service zramswap.service
+systemctl enable NetworkManager.service iwd.service nftables.service apparmor.service systemd-resolved.service zramswap.service
 systemctl disable wpa_supplicant.service 2>/dev/null || true
 
 echo "==> [chroot] Installing minimal GNOME Wayland desktop (no bloatware)..."
@@ -135,6 +138,68 @@ apt-get install -y -qq --no-install-recommends \
     dconf-cli \
     adwaita-icon-theme \
     gtk2-engines-murrine
+
+# Bluetooth and printing units are enabled only AFTER their packages are installed.
+systemctl enable bluetooth.service cups.service
+
+echo "==> [chroot] Installing ArtCraft Launcher (official stable Linux x86_64 DEB)..."
+ARTCRAFT_TMP="$(mktemp -d)"
+ARTCRAFT_RELEASE_JSON="$ARTCRAFT_TMP/release.json"
+if curl -fsSL --retry 3 https://api.github.com/repos/storytold/craft-launcher/releases/latest -o "$ARTCRAFT_RELEASE_JSON"; then
+    ARTCRAFT_ASSET_URL="$(jq -r '.assets[] | select(.name | endswith("-linux-x86_64.deb")) | .browser_download_url' "$ARTCRAFT_RELEASE_JSON" | head -n1)"
+    ARTCRAFT_ASSET_DIGEST="$(jq -r '.assets[] | select(.name | endswith("-linux-x86_64.deb")) | .digest' "$ARTCRAFT_RELEASE_JSON" | head -n1)"
+    ARTCRAFT_DEB="$ARTCRAFT_TMP/artcraft-launcher.deb"
+    if [[ -n "$ARTCRAFT_ASSET_URL" && "$ARTCRAFT_ASSET_DIGEST" == sha256:* ]] && \
+       curl -fSL --retry 3 "$ARTCRAFT_ASSET_URL" -o "$ARTCRAFT_DEB" && \
+       printf '%s  %s\n' "${ARTCRAFT_ASSET_DIGEST#sha256:}" "$ARTCRAFT_DEB" | sha256sum -c -; then
+        apt-get install -y -qq "$ARTCRAFT_DEB" || \
+            echo "WARN: ArtCraft Launcher package installation failed; continuing without it." >&2
+    else
+        echo "WARN: ArtCraft Launcher asset or SHA-256 digest unavailable/invalid; skipping installation." >&2
+    fi
+else
+    echo "WARN: Could not query ArtCraft Launcher releases; continuing without it." >&2
+fi
+rm -rf "$ARTCRAFT_TMP"
+
+echo "==> [chroot] Configuring TaharBellah Plymouth boot branding..."
+PLYMOUTH_THEME_DIR="/usr/share/plymouth/themes/taharbellah"
+mkdir -p "$PLYMOUTH_THEME_DIR" /etc/plymouth
+cat > "$PLYMOUTH_THEME_DIR/taharbellah.plymouth" <<'EOF'
+[Plymouth Theme]
+Name=TaharBellah OS
+Description=TaharBellah OS — الطاهر بالله
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/taharbellah
+ScriptFile=/usr/share/plymouth/themes/taharbellah/taharbellah.script
+EOF
+cat > "$PLYMOUTH_THEME_DIR/taharbellah.script" <<'EOF'
+Window.SetBackgroundTopColor(0.015, 0.075, 0.14);
+Window.SetBackgroundBottomColor(0.005, 0.025, 0.065);
+
+title_image = Image.Text("TaharBellah OS", 0.10, 0.88, 0.96);
+title_sprite = Sprite(title_image);
+title_sprite.SetX(Window.GetWidth() / 2 - title_image.GetWidth() / 2);
+title_sprite.SetY(Window.GetHeight() * 0.42 - title_image.GetHeight() / 2);
+
+arabic_image = Image.Text("الطاهر بالله", 0.92, 0.96, 1.0);
+arabic_sprite = Sprite(arabic_image);
+arabic_sprite.SetX(Window.GetWidth() / 2 - arabic_image.GetWidth() / 2);
+arabic_sprite.SetY(Window.GetHeight() * 0.52 - arabic_image.GetHeight() / 2);
+
+subtitle_image = Image.Text("Linux • GNOME • Security", 0.60, 0.78, 0.86);
+subtitle_sprite = Sprite(subtitle_image);
+subtitle_sprite.SetX(Window.GetWidth() / 2 - subtitle_image.GetWidth() / 2);
+subtitle_sprite.SetY(Window.GetHeight() * 0.62 - subtitle_image.GetHeight() / 2);
+EOF
+cat > /etc/plymouth/plymouthd.conf <<'EOF'
+[Daemon]
+Theme=taharbellah
+ShowDelay=0
+DeviceTimeout=8
+EOF
 
 # Try installing user-theme & Blur my Shell via apt; fallback cleanly if missing
 apt-get install -y -qq --no-install-recommends gnome-shell-extension-user-theme || \
