@@ -52,6 +52,7 @@ apt-get install -y -qq --no-install-recommends \
     zram-tools \
     jq \
     extrepo \
+    xdg-utils \
     plymouth \
     plymouth-themes
 
