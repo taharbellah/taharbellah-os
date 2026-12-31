@@ -102,6 +102,8 @@ systemctl disable wpa_supplicant.service 2>/dev/null || true
 echo "==> [chroot] Installing minimal GNOME Wayland desktop (no bloatware)..."
 apt-get install -y -qq --no-install-recommends \
     gnome-shell \
+    gnome-keyring \
+    libpam-gnome-keyring \
     gdm3 \
     gnome-session \
     gnome-terminal \
