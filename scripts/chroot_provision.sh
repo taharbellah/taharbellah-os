@@ -237,7 +237,7 @@ cat > /etc/plymouth/plymouthd.conf <<'EOF'
 [Daemon]
 Theme=taharbellah
 ShowDelay=0
-DeviceTimeout=8
+DeviceTimeout=3
 EOF
 
 # Restore a branded default GNOME desktop wallpaper for the live user.
