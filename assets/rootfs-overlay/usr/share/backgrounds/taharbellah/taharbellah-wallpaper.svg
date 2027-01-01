@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#06253c"/><stop offset=".58" stop-color="#075477"/><stop offset="1" stop-color="#031b31"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#16c6d3" stop-opacity=".32"/><stop offset="1" stop-color="#16c6d3" stop-opacity="0"/></radialGradient>
+ <linearGradient id="line"><stop stop-color="#0aa7c1"/><stop offset=".5" stop-color="#72e5e8"/><stop offset="1" stop-color="#087a9d"/></linearGradient>
+ <pattern id="grid" width="72" height="72" patternUnits="userSpaceOnUse"><path d="M36 0L72 36 36 72 0 36Z" fill="none" stroke="#2ab7c5" stroke-opacity=".10" stroke-width="1.4"/></pattern>
+</defs>
+<rect width="1920" height="1080" fill="url(#sea)"/>
+<rect width="1920" height="1080" fill="url(#grid)"/>
+<ellipse cx="960" cy="470" rx="820" ry="560" fill="url(#glow)"/>
+<path d="M0 760 Q330 700 640 770 T1280 760 T1920 735 V1080 H0Z" fill="#062b43" opacity=".72"/>
+<path d="M0 810 Q360 750 700 815 T1380 800 T1920 780" fill="none" stroke="url(#line)" stroke-width="5"/>
+<path d="M0 842 Q360 782 700 847 T1380 832 T1920 812" fill="none" stroke="#11b5c7" stroke-opacity=".45" stroke-width="2"/>
+<g transform="translate(960 365)" text-anchor="middle">
+ <text y="-24" font-family="DejaVu Sans, sans-serif" font-size="94" font-weight="700" fill="#f4f7fb">TaharBellah <tspan fill="#22c4d2">OS</tspan></text>
+ <path d="M-300 25H300" stroke="#16b8c8" stroke-width="2"/>
+ <text y="125" font-family="Noto Naskh Arabic, Noto Sans Arabic, sans-serif" font-size="92" fill="#ffffff">الطاهر بالله</text>
+ <text y="205" font-family="DejaVu Sans, sans-serif" font-size="25" letter-spacing="5" fill="#9ddce5">LINUX • GNOME • PRIVACY • SECURITY</text>
+</g>
+<g transform="translate(960 700)" fill="none" stroke="#e8c98c" stroke-width="5" opacity=".85">
+ <path d="M-230 0 Q-115 42 0 0 T230 0"/>
+ <path d="M-180 30 Q-90 62 0 30 T180 30" stroke="#1bc0cf" stroke-width="8"/>
+</g>
+<text x="1860" y="1030" text-anchor="end" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#a9cbd5" opacity=".75">TaharBellah OS</text>
+</svg>

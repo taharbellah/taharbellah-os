@@ -202,7 +202,7 @@ mksquashfs "$CHROOT_DIR" "$ISO_ROOT/live/filesystem.squashfs" \
 echo "==> [7/7] Generating hybrid UEFI + BIOS bootable ISO via grub-mkrescue..."
 cat > "$ISO_ROOT/boot/grub/grub.cfg" <<'EOF'
 set default="0"
-set timeout=3
+set timeout=1
 
 insmod all_video
 insmod gfxterm

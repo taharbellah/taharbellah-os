@@ -237,8 +237,26 @@ cat > /etc/plymouth/plymouthd.conf <<'EOF'
 [Daemon]
 Theme=taharbellah
 ShowDelay=0
-DeviceTimeout=8
+DeviceTimeout=3
 EOF
+
+# Restore a branded default GNOME desktop wallpaper for the live user.
+echo "==> [chroot] Installing TaharBellah desktop wallpaper and GNOME defaults..."
+install -d -m 0755 /usr/share/backgrounds/taharbellah
+cat > /etc/dconf/db/local.d/00-taharbellah-background <<'EOF'
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/taharbellah/taharbellah-wallpaper.svg'
+picture-uri-dark='file:///usr/share/backgrounds/taharbellah/taharbellah-wallpaper.svg'
+picture-options='zoom'
+primary-color='#062b43'
+secondary-color='#087f9c'
+
+[org/gnome/desktop/screensaver]
+picture-uri='file:///usr/share/backgrounds/taharbellah/taharbellah-wallpaper.svg'
+EOF
+
+# Network-online is not a prerequisite for a local desktop session; do not block GDM on it.
+systemctl mask NetworkManager-wait-online.service systemd-networkd-wait-online.service 2>/dev/null || true
 
 # Try installing user-theme & Blur my Shell via apt; fallback cleanly if missing
 apt-get install -y -qq --no-install-recommends gnome-shell-extension-user-theme || \
