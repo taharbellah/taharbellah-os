@@ -204,6 +204,15 @@ fi
 echo "==> [chroot] Configuring TaharBellah Plymouth boot branding..."
 PLYMOUTH_THEME_DIR="/usr/share/plymouth/themes/taharbellah"
 mkdir -p "$PLYMOUTH_THEME_DIR" /etc/plymouth
+# Decode the compact PNG asset copied from assets/rootfs-overlay into the live rootfs.
+if [ -f "$PLYMOUTH_THEME_DIR/tb-logo.png.base64" ]; then
+    base64 -d "$PLYMOUTH_THEME_DIR/tb-logo.png.base64" > "$PLYMOUTH_THEME_DIR/tb-logo.png"
+    rm -f "$PLYMOUTH_THEME_DIR/tb-logo.png.base64"
+fi
+if [ ! -s "$PLYMOUTH_THEME_DIR/tb-logo.png" ]; then
+    echo "ERROR: TaharBellah TB boot logo is missing or invalid." >&2
+    exit 1
+fi
 cat > "$PLYMOUTH_THEME_DIR/taharbellah.plymouth" <<'EOF'
 [Plymouth Theme]
 Name=TaharBellah OS
