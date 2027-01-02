@@ -218,6 +218,15 @@ cat > "$PLYMOUTH_THEME_DIR/taharbellah.script" <<'EOF'
 Window.SetBackgroundTopColor(0.015, 0.075, 0.14);
 Window.SetBackgroundBottomColor(0.005, 0.025, 0.065);
 
+# Center the official TB mark above the distribution name.
+logo_image = Image("tb-logo.png");
+logo_width = Window.GetWidth() * 0.30;
+logo_height = logo_width * logo_image.GetHeight() / logo_image.GetWidth();
+logo_image = logo_image.Scale(logo_width, logo_height);
+logo_sprite = Sprite(logo_image);
+logo_sprite.SetX(Window.GetWidth() / 2 - logo_image.GetWidth() / 2);
+logo_sprite.SetY(Window.GetHeight() * 0.21 - logo_image.GetHeight() / 2);
+
 title_image = Image.Text("TaharBellah OS", 0.10, 0.88, 0.96);
 title_sprite = Sprite(title_image);
 title_sprite.SetX(Window.GetWidth() / 2 - title_image.GetWidth() / 2);
