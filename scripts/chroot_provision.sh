@@ -255,7 +255,7 @@ cat > /etc/plymouth/plymouthd.conf <<'EOF'
 [Daemon]
 Theme=taharbellah
 ShowDelay=0
-DeviceTimeout=8
+DeviceTimeout=3
 EOF
 
 # Try installing user-theme & Blur my Shell via apt; fallback cleanly if missing
